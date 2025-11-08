@@ -4,6 +4,7 @@ import cors from "cors";
 import auth from "./utils/auth.js";
 import { dbConnection } from "./db/db_client.js";
 import { toNodeHandler } from "better-auth/node";
+import isAuthenticated from "./middleware/isAuthenticated.js";
 const app = express();
 const allowedOrigin = process.env.CLIENT_URL || "http://localhost:5173";
 
@@ -22,6 +23,10 @@ app.all("/api/auth/{*any}", toNodeHandler(auth));
 app.use(express.json());
 app.get("/", (req, res) => {
   res.json({ message: "woks" });
+});
+// example of a protected route only available to authorized users
+app.get("/api/me", isAuthenticated, async (req, res) => {
+  res.json({ message: "Successfully " });
 });
 
 app.listen(process.env.PORT || 3000, () => {
